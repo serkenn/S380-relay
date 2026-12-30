@@ -7,6 +7,10 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android.yml"
+  pull_request:                         # PRs (incl. Dependabot) -> build
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
   workflow_dispatch:                    # manual run from the Actions tab
 
 permissions:
@@ -61,12 +65,16 @@ jobs:
         id: apk
         run: |
           mkdir -p dist
-          NAME="s380-relay-hce-${GITHUB_REF_NAME}.apk"
+          # PR refs look like "12/merge"; keep the name a single path component.
+          NAME="s380-relay-hce-${GITHUB_REF_NAME//\//-}.apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "dist/${NAME}"
           echo "name=${NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Show signing certificate
-        run: keytool -printcert -jarfile "dist/${{ steps.apk.outputs.name }}" | grep -E "Owner|SHA256"
+        # minSdk 24+ builds carry only v2/v3 signatures, which keytool cannot read.
+        run: |
+          APKSIGNER="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)/apksigner"
+          "${APKSIGNER}" verify --print-certs "dist/${{ steps.apk.outputs.name }}" | grep -E "DN|SHA-256"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
