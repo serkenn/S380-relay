@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "com.s380relay.client"
-    compileSdk = 34
+    compileSdk = 37            // core-ktx 1.20 requires 37+; targetSdk stays 34
 
     defaultConfig {
         applicationId = "com.s380relay.client"
