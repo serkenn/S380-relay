@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId = "com.s380relay.client"
-        minSdk = 21            // HCE prefix AIDs need API 21+
+        minSdk = 24            // core-ktx 1.20 requires 24+ (HCE prefix AIDs need 21+)
         targetSdk = 34
         versionCode = 1
         versionName = "0.1"
